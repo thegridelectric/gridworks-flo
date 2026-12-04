@@ -97,3 +97,30 @@ snapshot under `src/gwflo/sema` is generated: edit
 The seed has no `staging` block, so the snapshot is published-only;
 `check_staging.py` in the snapshot fails CI on any staging word and on a
 seed that changed since the build.
+
+## The image
+
+Each push to `main` that changes the code, the lock, `BRUCE_COMMIT` or
+the image files builds one image for linux/amd64 and linux/arm64 and
+pushes it to `ghcr.io/thegridelectric/gwflo`, tagged
+`<YYYYMMDD>__<short sha>` (the commit's UTC date and its first seven
+hex) and `latest`. Pin the dated tag; the full commit sha is inside the
+image as the label `org.opencontainers.image.revision`.
+
+The image holds the service and bruce side by side, bruce editable with
+its `.git`, so every recommendation records bruce's commit as it does on
+a box. `BRUCE_COMMIT` names the commit of `thdfw/optimal-flexibility`
+the build checks out, so a bruce update in the image is a change to that
+file. The image runs `gwflo rabbit`. Every setting is a `GWFLO_`
+environment variable; there is no `.env` in the image. The identity file
+and bruce's matrices are mounts:
+
+```
+docker run --env-file flo.env -v ./flo:/flo:ro -v bruce-matrices:/bruce:ro \
+  -e BRUCE_BASE_PATH=/bruce ghcr.io/thegridelectric/gwflo:<tag> rabbit
+```
+
+A local build is `docker build --build-context bruce=../optimal-flexibility
+-t gwflo:<YYYYMMDD>__<short sha>__dirty .`: no registry prefix, so it
+cannot be pushed by mistake, and the `__dirty` suffix says the tree it
+came from is not a commit.
