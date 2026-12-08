@@ -100,12 +100,14 @@ seed that changed since the build.
 
 ## The image
 
-Each push to `main` that changes the code, the lock, `BRUCE_COMMIT` or
-the image files builds one image for linux/amd64 and linux/arm64 and
-pushes it to `ghcr.io/thegridelectric/gwflo`, tagged
+Every push that changes the code, the lock, `BRUCE_COMMIT` or the image
+files builds one image for linux/amd64 and linux/arm64, each platform on
+its own runner, and pushes it to `ghcr.io/thegridelectric/gwflo`, tagged
 `<YYYYMMDD>__<short sha>` (the commit's UTC date and its first seven
-hex) and `latest`. Pin the dated tag; the full commit sha is inside the
-image as the label `org.opencontainers.image.revision`.
+hex); a push to `main` also moves `latest`. A branch's image is what an
+experiment pins before the branch merges. Pin the dated tag; the full
+commit sha is inside the image as the label
+`org.opencontainers.image.revision`.
 
 The image holds the service and bruce side by side, bruce editable with
 its `.git`, so every recommendation records bruce's commit as it does on
